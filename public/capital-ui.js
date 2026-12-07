@@ -28,9 +28,9 @@ export function createCapital() {
     if (!latest) return;
     $("capital-date").textContent = `${latest.date} · 申赎覆盖 ${latest.flowCovered} / ${latest.expected} 只`;
     $("capital-scope-note").textContent = `${group === "全部" ? "23只历史持有标签观察池" : `${group} · ${latest.expected}只`} · 份额与净值按披露日对齐 · 日更`;
-    $("capital-summary").textContent = latest.flow === null ? "最新披露数据尚未齐全。" : latest.flow > 0
-      ? `最新披露日，观察池净申购估算 ${money(latest.flow)} 亿元。` : latest.flow < 0
-        ? `最新披露日，观察池净赎回估算 ${money(-latest.flow)} 亿元。` : "最新披露日，观察池申赎接近平衡。";
+    $("capital-summary").textContent = latest.flow === null ? `${latest.date} 的披露数据尚未齐全。` : latest.flow > 0
+      ? `${latest.date}，观察池净申购估算 ${money(latest.flow)} 亿元。` : latest.flow < 0
+        ? `${latest.date}，观察池净赎回估算 ${money(-latest.flow)} 亿元。` : `${latest.date}，观察池申赎接近平衡。`;
     $("capital-assets").textContent = latest.assets === null ? "规模待齐" : `净值资产规模 ${money(latest.assets)} 亿元 · ${latest.assetsCovered} / ${latest.expected} 只`;
     $("capital-cards").innerHTML = [[1, "最新披露日"], [5, "近5个交易日"], [20, "近20个交易日"]].map(([count, label]) => {
       const summary = capitalPeriod(series, count);

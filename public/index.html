@@ -16,8 +16,8 @@
     <link rel="preload" href="./pool.json" as="fetch" crossorigin />
     <!-- Asset URLs carry a version so a new deploy never mixes with cached old files. -->
     <link rel="stylesheet" href="./fonts.css?v=20261106f" />
-    <link rel="stylesheet" href="./styles.css?v=20261207a" />
-    <script type="module" src="./app.js?v=20261207a"></script>
+    <link rel="stylesheet" href="./styles.css?v=20261207b" />
+    <script type="module" src="./app.js?v=20261207b"></script>
   </head>
   <body>
     <a class="skip" href="#main">跳到正文</a>
@@ -31,12 +31,12 @@
           <span class="brand-name">汪汪队 <b>ETF</b> 观察站</span>
         </a>
         <nav class="nav-links" aria-label="主导航">
-          <a href="#capital">资金趋势</a>
           <a href="#overview">盘中观察</a>
           <a href="#journal">历史日历</a>
           <a href="#intraday">盘中走势</a>
           <a href="#groups">分组</a>
           <a href="#funds">明细</a>
+          <a href="#capital">申赎复盘</a>
           <a href="#methodology">口径</a>
           <a href="./astra/" target="_blank" rel="noopener noreferrer" title="密码解锁的私人看板">Astra ↗</a>
         </nav>
@@ -56,55 +56,6 @@
     </div>
 
     <main id="main">
-      <section class="capital section" id="capital" aria-labelledby="capital-heading">
-        <div class="wrap">
-          <div class="capital-intro">
-            <div>
-              <p class="kicker">CAPITAL &amp; ACTIVITY · 两条线，看清楚</p>
-              <h1 id="capital-heading">先看份额。<br /><span>再看盘中。</span></h1>
-              <p class="capital-lede" id="capital-summary">正在读取交易所份额与基金单位净值。</p>
-              <p class="capital-meta" id="capital-scope-note">23只历史持有标签观察池 · 日频申赎与盘中行情分开展示</p>
-              <div class="capital-shortcuts"><a href="#overview">盘中量价</a><a href="#journal">每日总结</a><a href="#capital-method">数据口径</a></div>
-            </div>
-            <div class="capital-asof"><span>份额与净申赎</span><b id="capital-date">读取最近披露日</b><small id="capital-assets">净值资产规模待更新</small><em>日频披露数据，不是盘中实时持仓</em></div>
-          </div>
-          <div id="capital-panel" hidden>
-            <div class="capital-toolbar">
-              <label>观察范围 <select id="capital-scope" aria-label="资金趋势观察范围"></select></label>
-              <p>23只观察池的申赎，不代表国家队账户买卖</p>
-            </div>
-            <div class="capital-cards" id="capital-cards"></div>
-            <div class="capital-history card">
-              <div class="capital-chart-head">
-                <div><h2>方向，放到时间里看。</h2><p>指数、资产规模与净申赎，同一日期轴。</p></div>
-                <div class="capital-chart-controls">
-                  <label class="sr-only" for="capital-index">参考指数</label>
-                  <select id="capital-index"><option value="sh000300">沪深300</option><option value="sh000001">上证指数</option><option value="sh000688">科创50</option><option value="sz399006">创业板指</option></select>
-                  <label class="sr-only" for="capital-range">图表历史范围</label>
-                  <select id="capital-range"><option value="20">近20日</option><option value="60" selected>近60日</option><option value="0">全部历史</option></select>
-                  <div class="capital-resolution" id="capital-resolution" role="group" aria-label="资金趋势图时间维度"><button type="button" data-resolution="day" aria-pressed="true">日</button><button type="button" data-resolution="week" aria-pressed="false">周</button><button type="button" data-resolution="month" aria-pressed="false">月</button></div>
-                </div>
-              </div>
-              <p class="capital-readout" id="capital-readout" aria-live="polite"></p>
-              <div id="capital-chart" class="capital-chart"></div>
-              <p class="capital-chart-note" id="capital-chart-note"></p>
-              <details class="capital-data"><summary>查看逐期数据</summary><div class="table-scroll"><table><thead><tr><th>披露日期 / 汇总区间</th><th class="num" id="capital-index-heading">沪深300</th><th class="num">规模（亿元）</th><th class="num">净申赎估算（亿元）</th><th class="num">申赎覆盖</th></tr></thead><tbody id="capital-rows"></tbody></table></div></details>
-            </div>
-            <div class="capital-bottom">
-              <article class="card capital-directions"><h3>最新披露日，哪条线在增减</h3><ul id="capital-group-rows"></ul></article>
-              <details class="card capital-method" id="capital-method" open>
-                <summary>这组数字，怎么理解</summary>
-                <p><b>净申赎估算</b> = 当日与上一披露交易日的份额差 × 当日单位净值。正值为净申购，负值为净赎回；这与二级市场成交额、外内盘差是不同指标。</p>
-                <p><b>资产规模</b> = 披露份额 × 同日单位净值。份额或净值缺失、日期不齐或疑似份额折算时，申赎留空，不用成交量补数。</p>
-                <p><b>观察范围</b>沿用本页23只历史持有标签ETF，与参考站全市场宽基、红利范围不同，金额不能直接横比。份额包含所有投资者，不能据此识别国家队持仓。</p>
-                <div class="capital-sources"><a href="https://www.sse.com.cn/assortment/fund/etf/list/scale/" target="_blank" rel="noopener noreferrer">上交所份额</a><a href="https://www.szse.cn/market/fund/volume/etf/index.html" target="_blank" rel="noopener noreferrer">深交所份额</a><a href="https://fundf10.eastmoney.com/jjjz_510300.html" target="_blank" rel="noopener noreferrer">基金净值</a><a href="https://touzikexue.com/indicators/national-team" target="_blank" rel="noopener noreferrer">参考页面</a></div>
-              </details>
-            </div>
-          </div>
-          <p class="capital-load"><span id="capital-load-state" role="status">正在加载份额数据…</span><button type="button" id="capital-retry" hidden>重试份额数据</button></p>
-        </div>
-      </section>
-
       <!-- ============ Conclusion ============ -->
       <section class="hero" id="overview" aria-labelledby="conclusion-headline">
         <div class="wrap">
@@ -118,7 +69,7 @@
           <div class="hero-grid">
             <div class="hero-copy">
               <p class="question" id="question">汪汪队观察池，现在有动作吗？</p>
-              <h2 id="conclusion-headline" class="headline level-neutral">正在读取数据</h2>
+              <h1 id="conclusion-headline" class="headline level-neutral">正在读取数据</h1>
               <p class="hero-lede" id="conclusion-summary">正在同步实时行情与历史同时点基线。</p>
               <p class="hero-note" id="conclusion-note"></p>
               <div class="activity">
@@ -331,6 +282,55 @@
               <span>红涨绿跌 · 点击名称打开腾讯行情 ↗</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="capital section" id="capital" aria-labelledby="capital-heading">
+        <div class="wrap">
+          <div class="capital-intro">
+            <div>
+              <p class="kicker">DAILY DISCLOSURES · 日频历史参考</p>
+              <h2 id="capital-heading">申赎，留给复盘。</h2>
+              <p class="capital-lede" id="capital-summary">正在读取交易所份额与基金单位净值。</p>
+              <p class="capital-meta" id="capital-scope-note">23只历史持有标签观察池 · 日频申赎与盘中行情分开展示</p>
+              <div class="capital-shortcuts"><a href="#overview">盘中量价</a><a href="#journal">每日总结</a><a href="#capital-method">数据口径</a></div>
+            </div>
+            <div class="capital-asof"><span>份额与净申赎 · 日频</span><b id="capital-date">读取最近披露日</b><small id="capital-assets">净值资产规模待更新</small><em>披露后更新 · 不提供盘中当日申赎</em></div>
+          </div>
+          <div id="capital-panel" hidden>
+            <div class="capital-toolbar">
+              <label>观察范围 <select id="capital-scope" aria-label="资金趋势观察范围"></select></label>
+              <p>23只观察池的申赎，不代表国家队账户买卖</p>
+            </div>
+            <div class="capital-cards" id="capital-cards"></div>
+            <div class="capital-history card">
+              <div class="capital-chart-head">
+                <div><h3>方向，放到时间里看。</h3><p>指数、资产规模与净申赎，同一日期轴。</p></div>
+                <div class="capital-chart-controls">
+                  <label class="sr-only" for="capital-index">参考指数</label>
+                  <select id="capital-index"><option value="sh000300">沪深300</option><option value="sh000001">上证指数</option><option value="sh000688">科创50</option><option value="sz399006">创业板指</option></select>
+                  <label class="sr-only" for="capital-range">图表历史范围</label>
+                  <select id="capital-range"><option value="20">近20日</option><option value="60" selected>近60日</option><option value="0">全部历史</option></select>
+                  <div class="capital-resolution" id="capital-resolution" role="group" aria-label="资金趋势图时间维度"><button type="button" data-resolution="day" aria-pressed="true">日</button><button type="button" data-resolution="week" aria-pressed="false">周</button><button type="button" data-resolution="month" aria-pressed="false">月</button></div>
+                </div>
+              </div>
+              <p class="capital-readout" id="capital-readout" aria-live="polite"></p>
+              <div id="capital-chart" class="capital-chart"></div>
+              <p class="capital-chart-note" id="capital-chart-note"></p>
+              <details class="capital-data"><summary>查看逐期数据</summary><div class="table-scroll"><table><thead><tr><th>披露日期 / 汇总区间</th><th class="num" id="capital-index-heading">沪深300</th><th class="num">规模（亿元）</th><th class="num">净申赎估算（亿元）</th><th class="num">申赎覆盖</th></tr></thead><tbody id="capital-rows"></tbody></table></div></details>
+            </div>
+            <div class="capital-bottom">
+              <article class="card capital-directions"><h3>最新披露日，哪条线在增减</h3><ul id="capital-group-rows"></ul></article>
+              <details class="card capital-method" id="capital-method" open>
+                <summary>这组数字，怎么理解</summary>
+                <p><b>净申赎估算</b> = 当日与上一披露交易日的份额差 × 当日单位净值。正值为净申购，负值为净赎回；这与二级市场成交额、外内盘差是不同指标。</p>
+                <p><b>资产规模</b> = 披露份额 × 同日单位净值。份额或净值缺失、日期不齐或疑似份额折算时，申赎留空，不用成交量补数。</p>
+                <p><b>观察范围</b>沿用本页23只历史持有标签ETF，与参考站全市场宽基、红利范围不同，金额不能直接横比。份额包含所有投资者，不能据此识别国家队持仓。</p>
+                <div class="capital-sources"><a href="https://www.sse.com.cn/assortment/fund/etf/list/scale/" target="_blank" rel="noopener noreferrer">上交所份额</a><a href="https://www.szse.cn/market/fund/volume/etf/index.html" target="_blank" rel="noopener noreferrer">深交所份额</a><a href="https://fundf10.eastmoney.com/jjjz_510300.html" target="_blank" rel="noopener noreferrer">基金净值</a><a href="https://touzikexue.com/indicators/national-team" target="_blank" rel="noopener noreferrer">参考页面</a></div>
+              </details>
+            </div>
+          </div>
+          <p class="capital-load"><span id="capital-load-state" role="status">正在加载份额数据…</span><button type="button" id="capital-retry" hidden>重试份额数据</button></p>
         </div>
       </section>
 

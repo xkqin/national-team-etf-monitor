@@ -232,8 +232,7 @@ svg { display: block; }
 .capital { padding: clamp(38px, 6vw, 72px) 0; background: radial-gradient(ellipse at 12% 0%, #e9f3ff 0%, transparent 52%); }
 .capital-intro { display: grid; gap: 28px; align-items: center; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 850px) { .capital-intro { grid-template-columns: minmax(0, 1.45fr) minmax(260px, .65fr); } }
-.capital h1 { font: 600 clamp(40px, 5.8vw, 72px)/1.06 var(--font-display); letter-spacing: -.04em; margin: 8px 0 18px; }
-.capital h1 span { color: var(--link); }
+.capital #capital-heading { font: 600 clamp(30px, 4.4vw, 48px)/1.08 var(--font-display); letter-spacing: -.03em; margin: 8px 0 18px; }
 .capital-lede { margin: 0; color: var(--fg); font-size: clamp(18px, 2vw, 23px); line-height: 1.5; }
 .capital-meta { margin: 10px 0 0; color: var(--fg-2); font-size: 14px; }
 .capital-shortcuts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; font-size: 14px; }
@@ -259,7 +258,7 @@ svg { display: block; }
 .capital-kpi i { font-style: normal; font-weight: 600; white-space: nowrap; }
 .capital-history { margin-top: 20px; padding: clamp(16px, 2.4vw, 28px); }
 .capital-chart-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
-.capital-chart-head h2 { font: 600 clamp(23px, 2.6vw, 30px)/1.2 var(--font-display); letter-spacing: -.025em; margin: 0; }
+.capital-chart-head h3 { font: 600 clamp(23px, 2.6vw, 30px)/1.2 var(--font-display); letter-spacing: -.025em; margin: 0; }
 .capital-chart-head p { margin: 6px 0 0; font-size: 14px; color: var(--fg-2); }
 .capital-chart-controls { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
 .capital-resolution { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--mist-2); }

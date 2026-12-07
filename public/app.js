@@ -17,7 +17,7 @@ import {
 } from "./core.js?v=20261117b";
 import { createMinuteFetcher, tencentDays, trendDays } from "./minute-source.js?v=20261113b";
 import { createJournal } from "./journal-ui.js?v=20261207a";
-import { createCapital } from "./capital-ui.js?v=20261207a";
+import { createCapital } from "./capital-ui.js?v=20261207b";
 
 const journal = createJournal();
 createCapital();
@@ -1196,7 +1196,7 @@ new ResizeObserver(() => {
 }).observe($("intraday-chart"));
 
 // Nav: scroll progress + active section
-const sections = ["capital", "overview", "journal", "intraday", "groups", "funds", "methodology"];
+const sections = ["overview", "journal", "intraday", "groups", "funds", "capital", "methodology"];
 window.addEventListener(
   "scroll",
   () => {
