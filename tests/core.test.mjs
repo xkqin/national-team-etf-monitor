@@ -457,7 +457,7 @@ test("actual collected snapshot has all funds and usable history", async () => {
   assert.equal(summary.complete, true);
   assert.equal(summary.rows.length, pool.length);
   assert.equal(new Set(pool.map((item) => item.symbol)).size, pool.length);
-  assert.ok(summary.amount > 0);
+  assert.ok(summary.amount > 0 || (summary.amount === 0 && tradingMinute(summary.time.slice(8)) === 0), "pre-open turnover legitimately resets to zero");
   const live = liveSummary(pool, snapshot.quotes, snapshot.history);
   assert.ok(live.rows.every((row) => row.profile && row.profile.days >= 5));
   assert.ok(live.fullDay > 0);
@@ -513,6 +513,16 @@ test("live ratio is withheld during the opening auction minutes", () => {
   const summary = liveSummary([fund], { [fund.symbol]: fields("20261106093200") }, { [fund.symbol]: history });
   assert.equal(summary.ratio, null);
   assert.equal(signalFor(summary, { session: true, fresh: true }).label, "积累数据中");
+});
+
+test("a valid pre-open quote can have zero turnover without fabricating an intraday ratio", () => {
+  const values = fields("20261106091000");
+  values[35] = "";
+  values[37] = "0";
+  const summary = liveSummary([fund], { [fund.symbol]: values }, { [fund.symbol]: history });
+  assert.equal(summary.complete, true);
+  assert.equal(summary.amount, 0);
+  assert.equal(summary.ratio, null);
 });
 
 test("premium is the turnover-weighted IOPV premium and stays null without IOPV", () => {

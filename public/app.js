@@ -16,9 +16,11 @@ import {
   minuteFeedMode,
 } from "./core.js?v=20261117b";
 import { createMinuteFetcher, tencentDays, trendDays } from "./minute-source.js?v=20261113b";
-import { createJournal } from "./journal-ui.js?v=20261117b";
+import { createJournal } from "./journal-ui.js?v=20261207a";
+import { createCapital } from "./capital-ui.js?v=20261207a";
 
 const journal = createJournal();
+createCapital();
 
 // Minute lines change once a minute; the chart's live tip moves every second from the quotes.
 const MINUTE_MS = 60_000;
@@ -435,9 +437,9 @@ function buildView() {
       detail: recent ? `${recent.rising} / ${recent.count} 只上涨 · 区间 ${pct(recent.move * 100)}` : "等待连续分钟数据",
     },
     {
-      label: "全天主动买盘",
+      label: "全天成交方向",
       hit: skew === null ? null : skew >= EVIDENCE.skew,
-      detail: skew === null ? "外内盘数据不足" : `净买入占成交 ${pct(skew * 100, 1)} · 需 ≥ +${EVIDENCE.skew * 100}%`,
+      detail: skew === null ? "外内盘数据不足" : `外内盘差占成交 ${pct(skew * 100, 1)} · 需 ≥ +${EVIDENCE.skew * 100}%`,
     },
     {
       label: "溢价走阔",
@@ -1050,7 +1052,7 @@ function renderGroups(view) {
         <div class="group-mid"><span class="group-ratio ${levelOf(g.ratio) === "strong" ? "up" : ""}">${finite(g.ratio) ? g.ratio.toFixed(2) : "—"}<small>×</small></span>
         <span class="group-index">${g.index ? `指数 <b class="${tone(g.index.change)}">${pct(g.index.change)}</b>` : `ETF <b class="${tone(g.change)}">${pct(g.change)}</b>`}</span></div>
         ${ratioTrack(g.ratio)}
-        <div class="group-bottom"><span>主动净买入 <b class="${tone(g.flow)}">${signedYi(g.flow)}</b> 亿</span><span>ETF <b class="${tone(g.change)}">${pct(g.change)}</b></span></div>
+        <div class="group-bottom"><span>外内盘差 <b class="${tone(g.flow)}">${signedYi(g.flow)}</b> 亿</span><span>ETF <b class="${tone(g.change)}">${pct(g.change)}</b></span></div>
       </button>`,
     )
     .join("");
@@ -1115,7 +1117,7 @@ function renderTable() {
         .join("")
     : '<tr><td colspan="9" class="empty">没有找到匹配的 ETF，试试其他名称或代码。</td></tr>';
   $("row-count").textContent = `显示 ${rows.length} / ${state.pool.length} 只 · 行情 ${hms(summary.time) || "—"}`;
-  const labels = { price: "最新价", change: "涨跌幅", amount: "成交额", liveRatio: "放大倍数", flow: "主动净买入", premium: "溢价率" };
+  const labels = { price: "最新价", change: "涨跌幅", amount: "成交额", liveRatio: "放大倍数", flow: "外内盘差", premium: "溢价率" };
   $("table-summary").textContent = `汇金 2025 年报持有的 ${state.pool.length} 只宽基 ETF · 按${labels[state.sort]}${state.direction === -1 ? "降序" : "升序"}`;
   document.querySelectorAll("[data-sort]").forEach((button) => {
     const selected = button.dataset.sort === state.sort;
@@ -1194,7 +1196,7 @@ new ResizeObserver(() => {
 }).observe($("intraday-chart"));
 
 // Nav: scroll progress + active section
-const sections = ["overview", "journal", "intraday", "groups", "funds", "methodology"];
+const sections = ["capital", "overview", "journal", "intraday", "groups", "funds", "methodology"];
 window.addEventListener(
   "scroll",
   () => {

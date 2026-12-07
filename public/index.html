@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="实时观察23只宽基ETF的量价异动与持续性，按日回看历史。公开行情不能识别国家队账户。"
+      content="从交易所ETF份额、单位净值和盘中量价观察23只历史持有标签ETF。净申赎估算、近5日与20日变化、历史日历，分开看清资金方向与盘中异动。"
     />
     <title>汪汪队 ETF 观察站 · 盘中实时</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -16,8 +16,8 @@
     <link rel="preload" href="./pool.json" as="fetch" crossorigin />
     <!-- Asset URLs carry a version so a new deploy never mixes with cached old files. -->
     <link rel="stylesheet" href="./fonts.css?v=20261106f" />
-    <link rel="stylesheet" href="./styles.css?v=20261117b" />
-    <script type="module" src="./app.js?v=20261117b"></script>
+    <link rel="stylesheet" href="./styles.css?v=20261207a" />
+    <script type="module" src="./app.js?v=20261207a"></script>
   </head>
   <body>
     <a class="skip" href="#main">跳到正文</a>
@@ -31,7 +31,8 @@
           <span class="brand-name">汪汪队 <b>ETF</b> 观察站</span>
         </a>
         <nav class="nav-links" aria-label="主导航">
-          <a href="#overview">实时结论</a>
+          <a href="#capital">资金趋势</a>
+          <a href="#overview">盘中观察</a>
           <a href="#journal">历史日历</a>
           <a href="#intraday">盘中走势</a>
           <a href="#groups">分组</a>
@@ -55,6 +56,55 @@
     </div>
 
     <main id="main">
+      <section class="capital section" id="capital" aria-labelledby="capital-heading">
+        <div class="wrap">
+          <div class="capital-intro">
+            <div>
+              <p class="kicker">CAPITAL &amp; ACTIVITY · 两条线，看清楚</p>
+              <h1 id="capital-heading">先看份额。<br /><span>再看盘中。</span></h1>
+              <p class="capital-lede" id="capital-summary">正在读取交易所份额与基金单位净值。</p>
+              <p class="capital-meta" id="capital-scope-note">23只历史持有标签观察池 · 日频申赎与盘中行情分开展示</p>
+              <div class="capital-shortcuts"><a href="#overview">盘中量价</a><a href="#journal">每日总结</a><a href="#capital-method">数据口径</a></div>
+            </div>
+            <div class="capital-asof"><span>份额与净申赎</span><b id="capital-date">读取最近披露日</b><small id="capital-assets">净值资产规模待更新</small><em>日频披露数据，不是盘中实时持仓</em></div>
+          </div>
+          <div id="capital-panel" hidden>
+            <div class="capital-toolbar">
+              <label>观察范围 <select id="capital-scope" aria-label="资金趋势观察范围"></select></label>
+              <p>23只观察池的申赎，不代表国家队账户买卖</p>
+            </div>
+            <div class="capital-cards" id="capital-cards"></div>
+            <div class="capital-history card">
+              <div class="capital-chart-head">
+                <div><h2>方向，放到时间里看。</h2><p>指数、资产规模与净申赎，同一日期轴。</p></div>
+                <div class="capital-chart-controls">
+                  <label class="sr-only" for="capital-index">参考指数</label>
+                  <select id="capital-index"><option value="sh000300">沪深300</option><option value="sh000001">上证指数</option><option value="sh000688">科创50</option><option value="sz399006">创业板指</option></select>
+                  <label class="sr-only" for="capital-range">图表历史范围</label>
+                  <select id="capital-range"><option value="20">近20日</option><option value="60" selected>近60日</option><option value="0">全部历史</option></select>
+                  <div class="capital-resolution" id="capital-resolution" role="group" aria-label="资金趋势图时间维度"><button type="button" data-resolution="day" aria-pressed="true">日</button><button type="button" data-resolution="week" aria-pressed="false">周</button><button type="button" data-resolution="month" aria-pressed="false">月</button></div>
+                </div>
+              </div>
+              <p class="capital-readout" id="capital-readout" aria-live="polite"></p>
+              <div id="capital-chart" class="capital-chart"></div>
+              <p class="capital-chart-note" id="capital-chart-note"></p>
+              <details class="capital-data"><summary>查看逐期数据</summary><div class="table-scroll"><table><thead><tr><th>披露日期 / 汇总区间</th><th class="num" id="capital-index-heading">沪深300</th><th class="num">规模（亿元）</th><th class="num">净申赎估算（亿元）</th><th class="num">申赎覆盖</th></tr></thead><tbody id="capital-rows"></tbody></table></div></details>
+            </div>
+            <div class="capital-bottom">
+              <article class="card capital-directions"><h3>最新披露日，哪条线在增减</h3><ul id="capital-group-rows"></ul></article>
+              <details class="card capital-method" id="capital-method" open>
+                <summary>这组数字，怎么理解</summary>
+                <p><b>净申赎估算</b> = 当日与上一披露交易日的份额差 × 当日单位净值。正值为净申购，负值为净赎回；这与二级市场成交额、外内盘差是不同指标。</p>
+                <p><b>资产规模</b> = 披露份额 × 同日单位净值。份额或净值缺失、日期不齐或疑似份额折算时，申赎留空，不用成交量补数。</p>
+                <p><b>观察范围</b>沿用本页23只历史持有标签ETF，与参考站全市场宽基、红利范围不同，金额不能直接横比。份额包含所有投资者，不能据此识别国家队持仓。</p>
+                <div class="capital-sources"><a href="https://www.sse.com.cn/assortment/fund/etf/list/scale/" target="_blank" rel="noopener noreferrer">上交所份额</a><a href="https://www.szse.cn/market/fund/volume/etf/index.html" target="_blank" rel="noopener noreferrer">深交所份额</a><a href="https://fundf10.eastmoney.com/jjjz_510300.html" target="_blank" rel="noopener noreferrer">基金净值</a><a href="https://touzikexue.com/indicators/national-team" target="_blank" rel="noopener noreferrer">参考页面</a></div>
+              </details>
+            </div>
+          </div>
+          <p class="capital-load"><span id="capital-load-state" role="status">正在加载份额数据…</span><button type="button" id="capital-retry" hidden>重试份额数据</button></p>
+        </div>
+      </section>
+
       <!-- ============ Conclusion ============ -->
       <section class="hero" id="overview" aria-labelledby="conclusion-headline">
         <div class="wrap">
@@ -68,7 +118,7 @@
           <div class="hero-grid">
             <div class="hero-copy">
               <p class="question" id="question">汪汪队观察池，现在有动作吗？</p>
-              <h1 id="conclusion-headline" class="headline level-neutral">正在读取数据</h1>
+              <h2 id="conclusion-headline" class="headline level-neutral">正在读取数据</h2>
               <p class="hero-lede" id="conclusion-summary">正在同步实时行情与历史同时点基线。</p>
               <p class="hero-note" id="conclusion-note"></p>
               <div class="activity">
@@ -111,7 +161,7 @@
 
           <div class="kpis">
             <article class="kpi">
-              <p class="kpi-label">汪汪队合计成交额</p>
+              <p class="kpi-label">观察池合计成交额</p>
               <p class="kpi-value" id="kpi-amount">—</p>
               <p class="kpi-note" id="kpi-amount-note">等待行情</p>
             </article>
@@ -125,7 +175,7 @@
               <p class="kpi-note" id="kpi-ratio-note">基准 = 20 日均额 × 同时点进度</p>
             </article>
             <article class="kpi">
-              <p class="kpi-label">合计主动净买入</p>
+              <p class="kpi-label">外内盘差估算</p>
               <p class="kpi-value" id="kpi-flow">—</p>
               <p class="kpi-note" id="kpi-flow-note">外盘 − 内盘口径推算</p>
             </article>
@@ -179,6 +229,7 @@
               <div class="journal-metrics" id="journal-metrics"></div>
               <p class="journal-peak" id="journal-peak"></p>
               <p class="journal-core" id="journal-core"></p>
+              <p class="journal-core" id="journal-capital">正在对照当日份额披露…</p>
               <ol class="journal-events" id="journal-events" aria-label="当日信号时段"></ol>
               <details class="journal-raw"><summary id="journal-raw-title">原始低门槛波动</summary><ol id="journal-raw-list"></ol></details>
               <p class="journal-quality" id="journal-quality"></p>
@@ -265,7 +316,7 @@
                     <th class="num"><button data-sort="change">涨跌幅 <span>↕</span></button></th>
                     <th class="num" aria-sort="descending"><button data-sort="amount">成交额 <span>↓</span></button></th>
                     <th class="num"><button data-sort="liveRatio">放大倍数 <span>↕</span></button></th>
-                    <th class="num"><button data-sort="flow">主动净买入 <span>↕</span></button></th>
+                    <th class="num"><button data-sort="flow">外内盘差 <span>↕</span></button></th>
                     <th class="num"><button data-sort="premium">溢价率 <span>↕</span></button></th>
                     <th>分时</th>
                   </tr>
@@ -321,9 +372,9 @@
               <li>放量脉冲：全池 1 分钟成交额 ≥ 同时段均值 3×（5× 为强脉冲）且 ≥ 1 亿元；单只 ETF 为 ≥ 4× 且 ≥ 0.5 亿元。「同时段均值」按该分钟在历史上的真实成交占比计算，因此开盘、午后第一分钟的天然放量不会误报。09:30 开盘集合竞价与 14:57 之后的收盘集合竞价不计。阈值为本站规则。</li>
               <li>活动强度：分别计算沪深300 四只主力与完整 23 只观察池最近已完成的 5、15、30 交易分钟区间，成交额除以前最多 20 个完整交易日同段均值（至少 5 日）。每个窗口内取两组较强信号；15分钟固定决定主结论，5分钟预警与30分钟参考不替代或否决主结论。≥ 1.2 / 1.5 / 2 / 3× 对应 1–4 级；成交额门槛为主力每5分钟0.5亿、全池每5分钟1亿，15分钟乘三、30分钟乘六；成交额加权涨幅 ≥ 0.02%，至少一半 ETF 上涨，3–4级至少四分之三上涨。阈值是待检验的观察规则，不代表机构概率或最优参数。</li>
               <li>当前15分钟强度与今日记录分开展示；5分钟异动最强单独标为预警。记录由已获取的当日完整分钟区间重建，连续出现的重叠15分钟信号合并为一段，展示观察时间与最强成交区间；当前趋缓或最新窗口缺口不会抹去可核验的早前信号。未覆盖区间不推断为没有信号。全天累计量能仅作背景。开盘首5分钟、跨午休区间和收盘集合竞价不参与判断；15分钟需积累完整区间，不足时只显示可用的5分钟提醒。主力分钟缺失或落后超过3个交易分钟时，受影响窗口待判断；五分钟云端快照不作逐分钟强度推断。收盘后显示最后连续竞价区间的强度与时间。</li>
-              <li>五项辅助证据：15分钟放量、15分钟价格同步上行、全天外内盘差占成交 ≥ +3%、加权溢价 ≥ +0.10%、今日指数低于昨收时出现放量拉升。它们展示不同时间范围的背景，命中数不是机构概率，也不直接相加生成强度。主动净买入为成交额 ×（外盘量 − 内盘量）÷（外盘量 + 内盘量），方向受套利、对冲与撮合口径影响。</li>
+              <li>五项辅助证据：15分钟放量、15分钟价格同步上行、全天外内盘差占成交 ≥ +3%、加权溢价 ≥ +0.10%、今日指数低于昨收时出现放量拉升。它们展示不同时间范围的背景，命中数不是机构概率，也不直接相加生成强度。外内盘差估算为成交额 ×（外盘量 − 内盘量）÷（外盘量 + 内盘量），不是净申赎金额，受套利、对冲与撮合口径影响。</li>
               <li>历史 5 分钟线与日线由 GitHub Actions 从东方财富采集并部署为同源快照，收盘后校对；快照只作为分母与断线兜底，盘中数字以浏览器直连的实时行情为准。</li>
-              <li>所有指标均为公开行情的量价推断。交易账户身份、真实申购赎回与机构持仓以基金定期报告与独立披露为准。本页不构成投资建议。</li>
+              <li>盘中信号为公开行情的量价推断；净申赎为公开份额与单位净值的估算。实际申赎以基金正式披露为准，机构持仓需有记名披露证据。本页不构成投资建议。</li>
               <li>量价日历使用独立日级分类（daily-persistence-v2）：未达1.5×档的波动记为常态；达到1.5×档但未通过持续性核对的记为短时异动。同一组两个相邻且不重叠的15分钟窗口，以及覆盖它们的30分钟整体，均通过相应量价档位才记为持续放量（1.5×）、明显持续（2×）或强烈持续（3×）。全池与主力四只各自核对，不能跨组拼接；同组各窗口仍须满足对应成交额、涨幅和上涨家数门槛。日级标签不再取全天203个滚动窗口的最大值；原始1.2×低门槛记录保留供核验，不能视为国家队进场。规则未经机构身份标注样本校准，不承诺误报率。</li>
               <li>日历按真实逐分钟回放，分母只用当日前最多20个完整历史日并线性插值。完整收盘归档需主力203个有效读数齐全且分时到达15:00；盘中和覆盖不全分别标注。历史证据持久保存在activity-data分支，规则更新后从冻结分钟和基线重算，原始证据保留；缺失日期不推断。</li>
             </ul>

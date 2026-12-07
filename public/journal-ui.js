@@ -1,5 +1,6 @@
 import { activityFor, chinaNow } from "./core.js?v=20261117b";
 import { summarizeDay, mergeRecords, monthCells, daySentence, DAY_LABELS, JOURNAL_RULE } from "./journal.js?v=20261117b";
+import { capitalSeries } from "./capital.js?v=20261207a";
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -11,6 +12,7 @@ const dateLabel = date => `${Number(date.slice(5, 7))}月${Number(date.slice(8))
 export function createJournal() {
   const today = () => chinaNow().slice(0, 10);
   let records = [], month = today().slice(0, 7), selected = today(), liveSignature = "", loadedAt = 0, loading = false, error = "";
+  let capitalByDate = new Map();
   const byDate = () => new Map(records.map(r => [r.date, r]));
 
   function render() {
@@ -42,6 +44,10 @@ export function createJournal() {
   }
 
   function renderDay(record) {
+    const cash = capitalByDate.get(selected);
+    $("journal-capital").textContent = !cash ? "份额证据：尚未取得本日完整披露，申赎不能推断。"
+      : cash.flow === null ? `份额证据：申赎覆盖 ${cash.flowCovered} / ${cash.expected} 只，暂不估算。`
+      : `份额证据：披露日 ${selected}，23只观察池净${cash.flow < 0 ? "赎回" : "申购"}估算 ${(Math.abs(cash.flow)/1e8).toFixed(2)} 亿元。它与量价颜色独立，不能识别买方。`;
     $("journal-date").textContent = `${selected} · ${record ? statusLabel[record.status] : "尚无记录"}`;
     $("journal-title").textContent = record ? `${dateLabel(selected)}，${DAY_LABELS[record.grade]}` : `${dateLabel(selected)}，尚无记录`;
     $("journal-title").className = `journal-title grade-${record?.grade ?? "unknown"}`;
@@ -96,6 +102,10 @@ export function createJournal() {
   });
   $("calendar-today").addEventListener("click", () => { selected = today(); month = selected.slice(0, 7); render(); });
   $("calendar-retry").addEventListener("click", load);
+  window.addEventListener("capital-data-ready", event => {
+    capitalByDate = new Map(capitalSeries(event.detail).map(point => [point.date, point]));
+    renderDay(byDate().get(selected)?.rule === JOURNAL_RULE ? byDate().get(selected) : null);
+  });
   render();
   load();
   setInterval(load, 10 * 60_000);
